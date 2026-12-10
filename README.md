@@ -2,6 +2,12 @@
 
 Site estático: não precisa de servidor, build ou instalação.
 
+## Recursos financeiros
+- Defina um percentual da receita mensal para investimentos; o valor e o saldo são recalculados automaticamente.
+- Cadastre despesas fixas recorrentes, que aparecem nos meses seguintes a partir do vencimento.
+- Divida despesas variáveis em até 120 parcelas mensais, com valores ajustados para que a soma corresponda ao total informado.
+- Edite ou exclua lançamentos pela ação de edição na tabela.
+
 ## Publicar no GitHub Pages
 1. Crie um repositório no GitHub (ex.: `nexos`).
 2. Envie **todo o conteúdo** desta pasta para a raiz do repositório (Add file → Upload files). Inclua o arquivo oculto `.nojekyll`.
