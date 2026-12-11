@@ -27,9 +27,9 @@ const addM = (value, amount) => {
 };
 
 const CAT = {
-  rec: ['Salário', 'Freelance', 'Rendimentos', 'Outros'],
-  fix: ['Moradia', 'Contas', 'Saúde', 'Transporte', 'Assinaturas', 'Educação', 'Financiamento', 'Outros'],
-  var: ['Alimentação', 'Mercado', 'Transporte', 'Saúde', 'Lazer', 'Compras', 'Contas', 'Água', 'Luz', 'Internet', 'Outros'],
+  rec: ['Salário', 'Docerias Malu', 'Rendimentos', 'Outros'],
+  fix: ['Moradia', 'Contas', 'Saúde', 'Transporte', 'Assinaturas', 'Educação', 'Internet', 'Financiamento', 'Outros'],
+  var: ['Alimentação', 'Mercado', 'Transporte', 'Saúde', 'Lazer', 'Compras', 'Contas', 'Água', 'Luz', 'Outros'],
 };
 const TN = { rec: 'Receitas', fix: 'Despesas fixas', var: 'Despesas variáveis' };
 const PAL = ['#a16207', '#0e7490', '#0ea5e9', '#9a3412', '#4338ca', '#3730a3', '#7c3aed', '#16a34a'];
@@ -334,7 +334,7 @@ function render() {
   const varRows = monthRows('var', M);
   const rec = sum(recRows);
   const expenses = [...fixRows, ...varRows];
-  const des = sum(expenses);
+  const des = sum(expenses.filter((item) => item.p));
   const inv = investForMonth(M, rec);
   const pend = sum(expenses.filter((item) => !item.p));
   const saldo = rec - inv - des;
@@ -344,12 +344,12 @@ function render() {
   const currentRows = T === 'rec' ? recRows : T === 'fix' ? fixRows : varRows;
   const tot = sum(currentRows);
   const totalsByCategory = {};
-  expenses.forEach((item) => totalsByCategory[item.c] = (totalsByCategory[item.c] || 0) + item.v);
+  expenses.filter((item) => item.p).forEach((item) => totalsByCategory[item.c] = (totalsByCategory[item.c] || 0) + item.v);
   const cats = Object.entries(totalsByCategory).sort((a, b) => b[1] - a[1]);
 
   $('#app').innerHTML = `<div class=top><div><small>Olá, você</small><h1>Nexos <button class=ib title="Ocultar valores" onclick="hide=!hide;render()">${ic(hide ? 'eyeoff' : 'eye')}</button></h1></div><div class=tool><div class="cd pill"><button class=ib onclick="mv(-1)">${ic('l')}</button><input type=month value=${M} onchange="if(this.value){M=this.value;render()}" aria-label="${ML[mm - 1]} de ${y}"><button class=ib onclick="mv(1)">${ic('r')}</button></div><button class="cd ib" title="Claro / escuro" onclick="theme()" style="padding:12px">${ic('theme')}</button><button class="cd ib" title=Configurações onclick="cfg()" style="padding:12px">${ic('gear')}</button></div></div>
 ${dm ? `<div class="cd bn"><span><span class=dm>exemplo</span> Você está vendo dados de exemplo.</span><button class=bt onclick="rmDemo()">Remover exemplos</button></div>` : ''}
-<div class=kp><div class="cd k"><small>RECEITAS</small><b class=gp>${fmt(rec)}</b></div><div class="cd k"><small>INVESTIR <button class=bt style="padding:3px 12px;font-size:12px" onclick="invF()">Ajustar</button></small><b style="color:var(--b)">${fmt(inv)}</b>${typeof S.invPercent === 'number' ? `<em>${S.invPercent}% da receita</em>` : ''}</div><div class="cd k"><small>DESPESAS</small><b class=rp>${fmt(des)}</b><em>Pendente: ${fmt(pend)}</em></div><div class="cd k"><small>SALDO</small><b style="color:${saldo < 0 ? 'var(--r)' : 'var(--sd)'}">${fmt(saldo)}</b></div></div>
+<div class=kp><div class="cd k"><small>RECEITAS</small><b class=gp>${fmt(rec)}</b></div><div class="cd k"><small>INVESTIR <button class=bt style="padding:3px 12px;font-size:12px" onclick="invF()">Ajustar</button></small><b style="color:var(--b)">${fmt(inv)}</b>${typeof S.invPercent === 'number' ? `<em>${S.invPercent}% da receita</em>` : ''}</div><div class="cd k"><small>DESPESAS PAGAS</small><b class=rp>${fmt(des)}</b><em>Pendente: ${fmt(pend)}</em></div><div class="cd k"><small>SALDO</small><b style="color:${saldo < 0 ? 'var(--r)' : 'var(--sd)'}">${fmt(saldo)}</b></div></div>
 <div class="cd tabs">${['rec', 'fix', 'var'].map((kind) => `<button class="${T === kind ? 'on' : ''}" onclick="T='${kind}';render()">${TN[kind]}</button>`).join('')}</div>
 <div class=mg><div class="cd tb"><div class=th><h3>${TN[T]}</h3><div class=tool><input id=q placeholder="Buscar…" style="width:140px" oninput="$('#rows').innerHTML=rowsH()"><button class="bt p" onclick="openEntryForm()">${ic('plus')} Adicionar</button></div></div><div class=ov><table><thead><tr><th>${T === 'fix' ? 'Vencimento' : 'Data'}<th>${T === 'rec' ? 'Descrição' : 'Nome'}<th>Categoria<th class=n>Valor${T === 'rec' ? '' : '<th>Status'}<th></thead><tbody id=rows>${rowsH()}</tbody></table></div><div class="tot ${T === 'rec' ? 'gp' : 'rp'}">${T === 'rec' ? '+' : '−'} ${fmt(tot)}</div></div>
 <div class="cd tb"><h3 style="margin:0 0 10px">Despesas por categoria</h3>${cats.length ? `<div style="position:relative;height:230px"><canvas id=dn></canvas></div><div class=lg>${cats.map((category, index) => `<span><i style="background:${PAL[index % 8]}"></i><u>${(category[1] / des * 100).toFixed(0)}%</u>${E(category[0])}</span>`).join('')}</div>` : '<p class=em>Sem despesas neste mês.</p>'}</div></div>`;
